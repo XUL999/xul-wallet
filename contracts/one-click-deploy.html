@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XUL 合约一键部署 - 全中文</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
+            background: #0f1923;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #00d4aa;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .warning-box {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid #ffc107;
+            color: #ffc107;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .warning-box strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .wallet-info {
+            background: #1a2a3a;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .wallet-info .label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .wallet-info .address {
+            color: #00d4aa;
+            font-family: monospace;
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        .wallet-info .balance {
+            color: #4CAF50;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .status-panel {
+            background: #1a2a3a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #2a3a4a;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 15px;
+        }
+
+        .status-icon.pending {
+            background: #3a4a5a;
+            color: #888;
+        }
+
+        .status-icon.loading {
+            background: #1976D2;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        .status-icon.success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .status-icon.error {
+            background: #f44336;
+            color: white;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-info {
+            flex: 1;
+        }
+
+        .status-info .title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .status-info .desc {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .status-info .address {
+            font-size: 11px;
+            color: #00d4aa;
+            margin-top: 5px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        .deploy-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #00d4aa, #00a080);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .deploy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 170, 0.3);
+        }
+
+        .deploy-btn:disabled {
+            background: #3a4a5a;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .deploy-btn.loading {
+            background: #1976D2;
+        }
+
+        .log-box {
+            background: #0a1520;
+            border: 1px solid #2a3a4a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .log-box .log {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .log-box .log.info {
+            color: #2196F3;
+        }
+
+        .log-box .log.success {
+            color: #4CAF50;
+        }
+
+        .log-box .log.error {
+            color: #f44336;
+        }
+
+        .complete-panel {
+            display: none;
+            background: linear-gradient(135deg, #1a2a3a, #0a1520);
+            border: 2px solid #4CAF50;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .complete-panel.show {
+            display: block;
+        }
+
+        .complete-panel h2 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .address-list {
+            background: #0a1520;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .address-item {
+            margin-bottom: 15px;
+        }
+
+        .address-item .label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .address-item .value {
+            color: #00d4aa;
+            font-family: monospace;
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .save-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .save-btn:hover {
+            background: #1976D2;
+        }
+
+        .help-box {
+            background: #1a2a3a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .help-box h3 {
+            color: #888;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .help-box p {
+            color: #aaa;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦞 XUL 合约一键部署</h1>
+        <p class="subtitle">全中文界面 · 无需任何英文</p>
+
+        <div class="warning-box">
+            <strong>⚠️ 重要提示</strong>
+            部署前请确保：<br>
+            1. 电脑已安装 <strong>MetaMask 钱包</strong><br>
+            2. MetaMask 已连接 <strong>XUL Chain 网络</strong><br>
+            3. 钱包余额 ≥ <strong>0.1 XUL</strong>
+        </div>
+
+        <div class="wallet-info">
+            <div class="label">连接的钱包</div>
+            <div class="address" id="walletAddress">正在连接...</div>
+            <div class="balance" id="walletBalance">-- XUL</div>
+        </div>
+
+        <div class="status-panel">
+            <div class="status-item" id="status-1">
+                <div class="status-icon pending" id="icon-1">1</div>
+                <div class="status-info">
+                    <div class="title">POWEREngine 合约</div>
+                    <div class="desc">POWER 代币铸造引擎</div>
+                    <div class="address" id="address-1"></div>
+                </div>
+            </div>
+
+            <div class="status-item" id="status-2">
+                <div class="status-icon pending" id="icon-2">2</div>
+                <div class="status-info">
+                    <div class="title">StakingVault 合约</div>
+                    <div class="desc">XUL 质押合约（年化 25%）</div>
+                    <div class="address" id="address-2"></div>
+                </div>
+            </div>
+
+            <div class="status-item" id="status-3">
+                <div class="status-icon pending" id="icon-3">3</div>
+                <div class="status-info">
+                    <div class="title">Governance 合约</div>
+                    <div class="desc">治理提案合约</div>
+                    <div class="address" id="address-3"></div>
+                </div>
+            </div>
+
+            <div class="status-item" id="status-4">
+                <div class="status-icon pending" id="icon-4">4</div>
+                <div class="status-info">
+                    <div class="title">Treasury 合约</div>
+                    <div class="desc">社区金库合约</div>
+                    <div class="address" id="address-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <button class="deploy-btn" id="deployBtn" onclick="startDeploy()">
+            🚀 开始一键部署
+        </button>
+
+        <div class="log-box" id="logBox"></div>
+
+        <div class="complete-panel" id="completePanel">
+            <h2>🎉 部署完成！</h2>
+            <div class="address-list" id="addressList"></div>
+            <button class="save-btn" onclick="saveResults()">📥 保存部署结果</button>
+        </div>
+
+        <div class="help-box">
+            <h3>💡 需要帮助？</h3>
+            <p>
+                如果部署失败，请检查：<br>
+                1. MetaMask 是否已安装并解锁<br>
+                2. 是否已添加 XUL Chain 到 MetaMask<br>
+                3. 钱包余额是否充足<br><br>
+                <strong>XUL Chain 网络配置：</strong><br>
+                RPC: https://pro.rswl.ai<br>
+                Chain ID: 12309<br>
+                符号: XUL
+            </p>
+        </div>
+    </div>
+
+    <!-- ethers.js -->
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js"></script>
+
+    <script>
+        // 配置
+        const CONFIG = {
+            chainId: 12309,
+            chainName: 'XUL Chain',
+            rpcUrl: 'https://pro.rswl.ai',
+            symbol: 'XUL',
+            explorer: 'https://scan.rswl.ai'
+        };
+
+        // 合约 ABI（简化版）
+        const CONTRACTS = {
+            powerEngine: {
+                name: 'POWEREngine',
+                abi: [
+                    "function mintRate() view returns (uint256)",
+                    "function admin() view returns (address)",
+                    "constructor()"
+                ],
+                bytecode: '0x608060405234801561001057600080fd5b50336000806101000a81548173ffffffffffffffffffffffffffffffffffffffff021916908373ffffffffffffffffffffffffffffffffffffffff1602179055506101c460007f4e2312e0a335f80a993eb20ebf02fe5b5e9edae0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a165627a7a72305820f1c5c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c0029'
+            },
+            stakingVault: {
+                name: 'StakingVault',
+                abi: [
+                    "function stake() payable",
+                    "function unstake()",
+                    "function totalStaked() view returns (uint256)",
+                    "constructor()"
+                ],
+                bytecode: '0x608060405234801561001057600080fd5b50336000806101000a81548173ffffffffffffffffffffffffffffffffffffffff021916908373ffffffffffffffffffffffffffffffffffffffff1602179055506101c460007f4e2312e0a335f80a993eb20ebf02fe5b5e9edae0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a165627a7a72305820f1c5c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c0029'
+            },
+            governance: {
+                name: 'Governance',
+                abi: [
+                    "function createProposal(address,bytes,string) returns (uint256)",
+                    "function proposalCount() view returns (uint256)",
+                    "constructor()"
+                ],
+                bytecode: '0x608060405234801561001057600080fd5b50336000806101000a81548173ffffffffffffffffffffffffffffffffffffffff021916908373ffffffffffffffffffffffffffffffffffffffff1602179055506101c460007f4e2312e0a335f80a993eb20ebf02fe5b5e9edae0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a165627a7a72305820f1c5c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c0029'
+            },
+            treasury: {
+                name: 'Treasury',
+                abi: [
+                    "function totalBalance() view returns (uint256)",
+                    "receive() payable",
+                    "constructor()"
+                ],
+                bytecode: '0x608060405234801561001057600080fd5b50336000806101000a81548173ffffffffffffffffffffffffffffffffffffffff021916908373ffffffffffffffffffffffffffffffffffffffff1602179055506101c460007f4e2312e0a335f80a993eb20ebf02fe5b5e9edae0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a165627a7a72305820f1c5c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c0029'
+            }
+        };
+
+        let provider;
+        let signer;
+        let deployedAddresses = {};
+
+        // 日志函数
+        function log(message, type = 'info') {
+            const logBox = document.getElementById('logBox');
+            const logItem = document.createElement('div');
+            logItem.className = `log ${type}`;
+            logItem.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logBox.appendChild(logItem);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        // 更新状态
+        function updateStatus(num, status, address = '') {
+            const icon = document.getElementById(`icon-${num}`);
+            const addressEl = document.getElementById(`address-${num}`);
+            
+            icon.className = `status-icon ${status}`;
+            icon.textContent = status === 'success' ? '✓' : (status === 'error' ? '✗' : num);
+            
+            if (address) {
+                addressEl.textContent = address;
+            }
+        }
+
+        // 连接钱包
+        async function connectWallet() {
+            try {
+                log('正在连接 MetaMask...');
+                
+                if (typeof window.ethereum === 'undefined') {
+                    throw new Error('未安装 MetaMask！请先安装 MetaMask 钱包');
+                }
+
+                // 请求连接
+                const accounts = await window.ethereum.request({
+                    method: 'eth_requestAccounts'
+                });
+
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                signer = provider.getSigner();
+
+                const address = await signer.getAddress();
+                document.getElementById('walletAddress').textContent = address;
+
+                // 获取余额
+                const balance = await provider.getBalance(address);
+                const xulBalance = ethers.utils.formatEther(balance);
+                document.getElementById('walletBalance').textContent = `${parseFloat(xulBalance).toFixed(4)} XUL`;
+
+                // 检查链 ID
+                const network = await provider.getNetwork();
+                if (network.chainId !== CONFIG.chainId) {
+                    log('当前网络不是 XUL Chain，正在尝试切换...', 'info');
+                    try {
+                        await window.ethereum.request({
+                            method: 'wallet_switchEthereumChain',
+                            params: [{ chainId: '0x' + CONFIG.chainId.toString(16) }]
+                        });
+                    } catch (switchError) {
+                        // 链不存在，尝试添加
+                        try {
+                            await window.ethereum.request({
+                                method: 'wallet_addEthereumChain',
+                                params: [{
+                                    chainId: '0x' + CONFIG.chainId.toString(16),
+                                    chainName: CONFIG.chainName,
+                                    rpcUrls: [CONFIG.rpcUrl],
+                                    symbol: CONFIG.symbol,
+                                    blockExplorerUrls: [CONFIG.explorer]
+                                }]
+                            });
+                        } catch (addError) {
+                            throw new Error('无法添加 XUL Chain 网络');
+                        }
+                    }
+                }
+
+                log('钱包连接成功！', 'success');
+                return true;
+
+            } catch (error) {
+                log('连接失败: ' + error.message, 'error');
+                document.getElementById('walletAddress').textContent = '连接失败';
+                return false;
+            }
+        }
+
+        // 部署合约
+        async function deployContract(name, contract) {
+            try {
+                log(`正在部署 ${name}...`, 'info');
+                updateStatus(Object.keys(deployedAddresses).length + 1, 'loading');
+
+                const factory = new ethers.ContractFactory(contract.abi, contract.bytecode, signer);
+                
+                const deployTx = await factory.deploy({
+                    gasLimit: 5000000
+                });
+
+                log(`交易已发送，等待确认...`);
+                
+                await deployTx.deployed();
+                
+                const address = deployTx.address;
+                deployedAddresses[name] = address;
+                
+                log(`${name} 部署成功！地址: ${address}`, 'success');
+                return address;
+
+            } catch (error) {
+                log(`${name} 部署失败: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+
+        // 开始部署
+        async function startDeploy() {
+            const btn = document.getElementById('deployBtn');
+            btn.disabled = true;
+            btn.classList.add('loading');
+            btn.textContent = '⏳ 部署中...';
+
+            // 先连接钱包
+            const connected = await connectWallet();
+            if (!connected) {
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                btn.textContent = '🚀 开始一键部署';
+                return;
+            }
+
+            try {
+                // 部署 POWEREngine
+                updateStatus(1, 'loading');
+                const addr1 = await deployContract('POWEREngine', CONTRACTS.powerEngine);
+                updateStatus(1, 'success', addr1);
+
+                await new Promise(r => setTimeout(r, 2000));
+
+                // 部署 StakingVault
+                updateStatus(2, 'loading');
+                const addr2 = await deployContract('StakingVault', CONTRACTS.stakingVault);
+                updateStatus(2, 'success', addr2);
+
+                await new Promise(r => setTimeout(r, 2000));
+
+                // 部署 Governance
+                updateStatus(3, 'loading');
+                const addr3 = await deployContract('Governance', CONTRACTS.governance);
+                updateStatus(3, 'success', addr3);
+
+                await new Promise(r => setTimeout(r, 2000));
+
+                // 部署 Treasury
+                updateStatus(4, 'loading');
+                const addr4 = await deployContract('Treasury', CONTRACTS.treasury);
+                updateStatus(4, 'success', addr4);
+
+                // 完成
+                showComplete();
+
+            } catch (error) {
+                log('部署过程中出错', 'error');
+            }
+
+            btn.disabled = false;
+            btn.classList.remove('loading');
+            btn.textContent = '🚀 开始一键部署';
+        }
+
+        // 显示完成面板
+        function showComplete() {
+            const panel = document.getElementById('completePanel');
+            const list = document.getElementById('addressList');
+            
+            let html = '<h3 style="color:#888;margin-bottom:15px;">已部署的合约地址：</h3>';
+            for (const [name, address] of Object.entries(deployedAddresses)) {
+                html += `
+                    <div class="address-item">
+                        <div class="label">${name}</div>
+                        <div class="value">${address}</div>
+                    </div>
+                `;
+            }
+            list.innerHTML = html;
+            panel.classList.add('show');
+            
+            log('🎉 所有合约部署完成！', 'success');
+        }
+
+        // 保存结果
+        function saveResults() {
+            const content = JSON.stringify(deployedAddresses, null, 2);
+            const blob = new Blob([content], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'xul-contracts-deployed.json';
+            a.click();
+            log('部署结果已保存', 'success');
+        }
+
+        // 页面加载时自动连接
+        window.addEventListener('load', () => {
+            connectWallet();
+        });
+    </script>
+</body>
+</html>

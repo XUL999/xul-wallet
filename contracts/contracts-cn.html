@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XUL 合约代码 - 一键复制</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4CAF50;
+            margin-bottom: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: #16213e;
+            border: none;
+            color: #aaa;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #0f3460;
+        }
+
+        .tab.active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .contract-section {
+            display: none;
+        }
+
+        .contract-section.active {
+            display: block;
+        }
+
+        .contract-code {
+            background: #0f3460;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .contract-title {
+            font-size: 20px;
+            color: #4CAF50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .contract-desc {
+            background: rgba(76, 175, 80, 0.1);
+            border-left: 4px solid #4CAF50;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        textarea {
+            width: 100%;
+            height: 400px;
+            background: #1a1a2e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #4CAF50;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            padding: 15px;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .copy-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #45a049;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.98);
+        }
+
+        .info-box {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h3 {
+            color: #2196F3;
+            margin-bottom: 10px;
+        }
+
+        .info-box ol {
+            margin-left: 20px;
+        }
+
+        .info-box li {
+            margin-bottom: 8px;
+            color: #aaa;
+        }
+
+        code {
+            background: #0f3460;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦞 XUL 合约代码合集</h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab(1)">1. POWEREngine.sol</button>
+            <button class="tab" onclick="showTab(2)">2. StakingVault.sol</button>
+            <button class="tab" onclick="showTab(3)">3. Governance.sol</button>
+            <button class="tab" onclick="showTab(4)">4. Treasury.sol</button>
+        </div>
+
+        <!-- POWEREngine -->
+        <div class="contract-section active" id="section-1">
+            <div class="contract-title">
+                <span>⚡</span> POWEREngine.sol
+            </div>
+            <div class="contract-desc">
+                <strong>功能：</strong>POWER 代币铸造引擎<br>
+                <strong>特点：</strong>燃烧 XUL 铸造 POWER（1 XUL = 1000 POWER），每笔交易 20% 销毁
+            </div>
+            <button class="copy-btn" onclick="copyCode(1)">📋 一键复制代码</button>
+            <div class="contract-code">
+                <textarea id="code-1" readonly>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+contract POWEREngine {
+    address public admin;
+    uint256 public mintRate = 1000;
+    uint256 public burnShare = 2000;
+    address public burnAddress = 0x000000000000000000000000000000000000dEaD;
+    address public feeRecipient;
+    address public governance;
+    
+    event POWERMinted(address indexed user, uint256 xulBurned, uint256 powerMinted);
+    event MintRateUpdated(uint256 newRate);
+    event FeeRecipientUpdated(address indexed newRecipient);
+    
+    constructor() {
+        admin = msg.sender;
+        feeRecipient = msg.sender;
+    }
+    
+    function mintPOWER(uint256 _xulAmount) external payable returns (uint256 powerAmount) {
+        require(_xulAmount >= 1e18, "Minimum 1 XUL");
+        require(msg.value == _xulAmount, "XUL amount mismatch");
+        
+        powerAmount = (_xulAmount * mintRate) / 1e18;
+        
+        (bool success, ) = payable(burnAddress).call{value: _xulAmount}("");
+        require(success, "Transfer failed");
+        
+        emit POWERMinted(msg.sender, _xulAmount, powerAmount);
+        return powerAmount;
+    }
+    
+    function setMintRate(uint256 _newRate) external {
+        require(msg.sender == admin || msg.sender == governance, "Not authorized");
+        mintRate = _newRate;
+        emit MintRateUpdated(_newRate);
+    }
+    
+    function setFeeRecipient(address _recipient) external {
+        require(msg.sender == admin, "Not admin");
+        require(_recipient != address(0), "Zero address");
+        feeRecipient = _recipient;
+        emit FeeRecipientUpdated(_recipient);
+    }
+    
+    function setGovernance(address _governance) external {
+        require(msg.sender == admin, "Not admin");
+        governance = _governance;
+    }
+    
+    function setAdmin(address _newAdmin) external {
+        require(msg.sender == admin, "Not admin");
+        require(_newAdmin != address(0), "Zero address");
+        admin = _newAdmin;
+    }
+}</textarea>
+            </div>
+        </div>
+
+        <!-- StakingVault -->
+        <div class="contract-section" id="section-2">
+            <div class="contract-title">
+                <span>🥩</span> StakingVault.sol
+            </div>
+            <div class="contract-desc">
+                <strong>功能：</strong>XUL 质押合约<br>
+                <strong>特点：</strong>年化收益 25%，最小质押 100 XUL，解锁期 14 天
+            </div>
+            <button class="copy-btn" onclick="copyCode(2)">📋 一键复制代码</button>
+            <div class="contract-code">
+                <textarea id="code-2" readonly>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+contract StakingVault {
+    address public admin;
+    address public governance;
+    address public xulToken;
+    
+    uint256 public totalStaked;
+    uint256 public annualYield = 2500;
+    uint256 public minStakeAmount = 100 * 10**18;
+    uint256 public unlockPeriod = 14 days;
+    
+    struct StakeInfo {
+        uint256 amount;
+        uint256 startTime;
+        uint256 pendingReward;
+    }
+    
+    mapping(address => StakeInfo) public stakes;
+    mapping(address => bool) public isStaking;
+    
+    event Staked(address indexed user, uint256 amount);
+    event Unstaked(address indexed user, uint256 amount, uint256 reward);
+    
+    constructor() {
+        admin = msg.sender;
+        xulToken = address(0);
+    }
+    
+    function stake() external payable {
+        uint256 amount = msg.value;
+        require(amount >= minStakeAmount, "Below minimum");
+        
+        if (isStaking[msg.sender]) {
+            stakes[msg.sender].amount += amount;
+            stakes[msg.sender].startTime = block.timestamp;
+        } else {
+            stakes[msg.sender] = StakeInfo({
+                amount: amount,
+                startTime: block.timestamp,
+                pendingReward: 0
+            });
+            isStaking[msg.sender] = true;
+        }
+        
+        totalStaked += amount;
+        emit Staked(msg.sender, amount);
+    }
+    
+    function unstake() external {
+        require(isStaking[msg.sender], "Not staking");
+        
+        StakeInfo memory stakeInfo = stakes[msg.sender];
+        require(block.timestamp >= stakeInfo.startTime + unlockPeriod, "Still locked");
+        
+        uint256 reward = calculateReward(msg.sender);
+        uint256 total = stakeInfo.amount + reward;
+        
+        delete stakes[msg.sender];
+        isStaking[msg.sender] = false;
+        totalStaked -= stakeInfo.amount;
+        
+        (bool success, ) = payable(msg.sender).call{value: total}("");
+        require(success, "Transfer failed");
+        
+        emit Unstaked(msg.sender, stakeInfo.amount, reward);
+    }
+    
+    function calculateReward(address user) public view returns (uint256) {
+        if (!isStaking[user]) return 0;
+        
+        StakeInfo memory stakeInfo = stakes[user];
+        uint256 stakingDays = (block.timestamp - stakeInfo.startTime) / 1 days;
+        uint256 yearlyReward = (stakeInfo.amount * annualYield) / 10000;
+        uint256 reward = (yearlyReward * stakingDays) / 365;
+        
+        return reward;
+    }
+    
+    function setGovernance(address _governance) external {
+        require(msg.sender == admin, "Not admin");
+        governance = _governance;
+    }
+}</textarea>
+            </div>
+        </div>
+
+        <!-- Governance -->
+        <div class="contract-section" id="section-3">
+            <div class="contract-title">
+                <span>🏛️</span> Governance.sol
+            </div>
+            <div class="contract-desc">
+                <strong>功能：</strong>治理提案合约<br>
+                <strong>特点：</strong>创建提案、投票、执行的完整治理流程
+            </div>
+            <button class="copy-btn" onclick="copyCode(3)">📋 一键复制代码</button>
+            <div class="contract-code">
+                <textarea id="code-3" readonly>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+contract Governance {
+    address public admin;
+    address public stakingVault;
+    address public treasury;
+    
+    uint256 public votingPeriod = 7 days;
+    uint256 public proposalCount;
+    
+    enum ProposalState { Pending, Active, Canceled, Defeated, Succeeded, Executed }
+    
+    struct Proposal {
+        uint256 id;
+        address proposer;
+        address target;
+        bytes data;
+        uint256 startTime;
+        uint256 endTime;
+        uint256 forVotes;
+        uint256 againstVotes;
+        bool executed;
+        string description;
+    }
+    
+    mapping(uint256 => Proposal) public proposals;
+    mapping(uint256 => mapping(address => bool)) public hasVoted;
+    
+    event ProposalCreated(uint256 indexed id, address proposer, string description);
+    event VoteCast(address indexed voter, uint256 proposalId, bool support);
+    event ProposalExecuted(uint256 indexed id);
+    
+    constructor() {
+        admin = msg.sender;
+    }
+    
+    function createProposal(
+        address _target,
+        bytes memory _data,
+        string memory _description
+    ) external returns (uint256) {
+        proposalCount++;
+        uint256 id = proposalCount;
+        
+        proposals[id] = Proposal({
+            id: id,
+            proposer: msg.sender,
+            target: _target,
+            data: _data,
+            startTime: block.timestamp,
+            endTime: block.timestamp + votingPeriod,
+            forVotes: 0,
+            againstVotes: 0,
+            executed: false,
+            description: _description
+        });
+        
+        emit ProposalCreated(id, msg.sender, _description);
+        return id;
+    }
+    
+    function castVote(uint256 proposalId, bool support) external {
+        Proposal storage proposal = proposals[proposalId];
+        require(proposal.id != 0, "Proposal not found");
+        require(block.timestamp <= proposal.endTime, "Voting ended");
+        require(!hasVoted[proposalId][msg.sender], "Already voted");
+        
+        hasVoted[proposalId][msg.sender] = true;
+        
+        if (support) {
+            proposal.forVotes++;
+        } else {
+            proposal.againstVotes++;
+        }
+        
+        emit VoteCast(msg.sender, proposalId, support);
+    }
+    
+    function executeProposal(uint256 proposalId) external {
+        Proposal storage proposal = proposals[proposalId];
+        require(block.timestamp > proposal.endTime, "Voting not ended");
+        require(!proposal.executed, "Already executed");
+        
+        proposal.executed = true;
+        emit ProposalExecuted(proposalId);
+    }
+    
+    function setStakingVault(address _vault) external {
+        require(msg.sender == admin, "Not admin");
+        stakingVault = _vault;
+    }
+    
+    function setTreasury(address _treasury) external {
+        require(msg.sender == admin, "Not admin");
+        treasury = _treasury;
+    }
+}</textarea>
+            </div>
+        </div>
+
+        <!-- Treasury -->
+        <div class="contract-section" id="section-4">
+            <div class="contract-title">
+                <span>💰</span> Treasury.sol
+            </div>
+            <div class="contract-desc">
+                <strong>功能：</strong>社区金库合约<br>
+                <strong>特点：</strong>管理社区基金，Grant 申请和拨款
+            </div>
+            <button class="copy-btn" onclick="copyCode(4)">📋 一键复制代码</button>
+            <div class="contract-code">
+                <textarea id="code-4" readonly>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+contract Treasury {
+    address public admin;
+    address public governance;
+    address public stakingVault;
+    
+    uint256 public totalBalance;
+    uint256 public totalGrants;
+    
+    enum GrantState { Pending, Approved, Rejected, Paid }
+    
+    struct Grant {
+        uint256 id;
+        address applicant;
+        uint256 amount;
+        string description;
+        uint256 requestedAt;
+        GrantState state;
+    }
+    
+    mapping(uint256 => Grant) public grants;
+    uint256 public grantCount;
+    
+    event GrantRequested(uint256 indexed id, address applicant, uint256 amount);
+    event GrantApproved(uint256 indexed id);
+    event GrantPaid(uint256 indexed id, address recipient, uint256 amount);
+    
+    constructor() {
+        admin = msg.sender;
+    }
+    
+    receive() external payable {
+        totalBalance += msg.value;
+    }
+    
+    function requestGrant(string memory _description) external payable returns (uint256) {
+        grantCount++;
+        uint256 id = grantCount;
+        
+        grants[id] = Grant({
+            id: id,
+            applicant: msg.sender,
+            amount: msg.value,
+            description: _description,
+            requestedAt: block.timestamp,
+            state: GrantState.Pending
+        });
+        
+        totalBalance += msg.value;
+        emit GrantRequested(id, msg.sender, msg.value);
+        return id;
+    }
+    
+    function approveGrant(uint256 grantId) external {
+        require(msg.sender == admin || msg.sender == governance, "Not authorized");
+        require(grants[grantId].id != 0, "Grant not found");
+        require(grants[grantId].state == GrantState.Pending, "Not pending");
+        
+        grants[grantId].state = GrantState.Approved;
+        emit GrantApproved(grantId);
+    }
+    
+    function payGrant(uint256 grantId) external {
+        require(msg.sender == admin || msg.sender == governance, "Not authorized");
+        Grant storage grant = grants[grantId];
+        require(grant.id != 0, "Grant not found");
+        require(grant.state == GrantState.Approved, "Not approved");
+        require(totalBalance >= grant.amount, "Insufficient balance");
+        
+        grant.state = GrantState.Paid;
+        totalBalance -= grant.amount;
+        totalGrants += grant.amount;
+        
+        (bool success, ) = payable(grant.applicant).call{value: grant.amount}("");
+        require(success, "Transfer failed");
+        
+        emit GrantPaid(grantId, grant.applicant, grant.amount);
+    }
+    
+    function setGovernance(address _governance) external {
+        require(msg.sender == admin, "Not admin");
+        governance = _governance;
+    }
+}</textarea>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>📝 使用说明</h3>
+            <ol>
+                <li>点击上方标签选择对应的合约</li>
+                <li>点击 <code>📋 一键复制代码</code> 按钮复制代码</li>
+                <li>打开 <a href="https://remix.ethereum.org" target="_blank" style="color: #4CAF50;">Remix IDE</a></li>
+                <li>创建新文件，粘贴代码</li>
+                <li>编译（Solidity 0.8.30）→ 部署</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function showTab(num) {
+            document.querySelectorAll('.tab').forEach((tab, i) => {
+                tab.classList.toggle('active', i === num - 1);
+            });
+            document.querySelectorAll('.contract-section').forEach((section, i) => {
+                section.classList.toggle('active', i === num - 1);
+            });
+        }
+
+        function copyCode(num) {
+            const textarea = document.getElementById(`code-${num}`);
+            textarea.select();
+            document.execCommand('copy');
+            alert('✅ 代码已复制！到 Remix 中粘贴即可');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XUL 合约部署工具 - 中文界面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4CAF50;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .step {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .step-number {
+            background: #4CAF50;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+
+        .step-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .step.completed {
+            border-left-color: #888;
+        }
+
+        .step.completed .step-number {
+            background: #888;
+        }
+
+        .step.active {
+            border-left-color: #4CAF50;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.2);
+        }
+
+        .contract-name {
+            background: #0f3460;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-family: monospace;
+        }
+
+        .contract-name strong {
+            color: #4CAF50;
+        }
+
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #2196F3;
+        }
+
+        .btn-secondary:hover {
+            background: #1976D2;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .status.success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid #4CAF50;
+            color: #4CAF50;
+        }
+
+        .status.error {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid #f44336;
+            color: #f44336;
+        }
+
+        .status.loading {
+            background: rgba(33, 150, 243, 0.2);
+            border: 1px solid #2196F3;
+            color: #2196F3;
+        }
+
+        .address-box {
+            background: #0f3460;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            word-break: break-all;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .address-box.show {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            background: #0f3460;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .warning {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid #ffc107;
+            color: #ffc107;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .warning strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .guide {
+            background: #0f3460;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .guide ol {
+            margin-left: 20px;
+        }
+
+        .guide li {
+            margin-bottom: 8px;
+        }
+
+        .guide code {
+            background: #1a1a2e;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .progress-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .progress-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #333;
+            color: #aaa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-weight: bold;
+        }
+
+        .progress-item.active .progress-circle {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .progress-item.completed .progress-circle {
+            background: #888;
+            color: white;
+        }
+
+        .progress-label {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .progress-item.active .progress-label {
+            color: #4CAF50;
+        }
+
+        .deploy-btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            font-size: 18px;
+            padding: 16px;
+        }
+
+        .deploy-btn:hover {
+            background: linear-gradient(135deg, #45a049, #3d8b40);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦞 XUL 合约部署工具</h1>
+
+        <div class="warning">
+            <strong>⚠️ 安全提示</strong>
+            这是部署钱包的私钥：<br>
+            <code>0fdb0ac34c03a0b9db5050c3c6e8b130073bae285ce0517ad092b45f0eaa63f8</code><br>
+            部署完成后请勿在任何地方保存或分享此私钥！
+        </div>
+
+        <!-- 进度指示 -->
+        <div class="progress">
+            <div class="progress-item active" id="progress-1">
+                <div class="progress-circle">1</div>
+                <div class="progress-label">POWEREngine</div>
+            </div>
+            <div class="progress-item" id="progress-2">
+                <div class="progress-circle">2</div>
+                <div class="progress-label">StakingVault</div>
+            </div>
+            <div class="progress-item" id="progress-3">
+                <div class="progress-circle">3</div>
+                <div class="progress-label">Governance</div>
+            </div>
+            <div class="progress-item" id="progress-4">
+                <div class="progress-circle">4</div>
+                <div class="progress-label">Treasury</div>
+            </div>
+        </div>
+
+        <!-- 步骤 1: 部署 POWEREngine -->
+        <div class="step active" id="step-1">
+            <div class="step-header">
+                <div class="step-number">1</div>
+                <div class="step-title">部署 POWEREngine 合约</div>
+            </div>
+            <div class="contract-name">
+                <strong>POWEREngine.sol</strong> - POWER 代币铸造引擎<br>
+                <small>功能：燃烧 XUL 铸造 POWER（1 XUL = 1000 POWER）</small>
+            </div>
+
+            <div class="guide">
+                <strong>操作步骤：</strong>
+                <ol>
+                    <li>打开链接：<a href="https://remix.ethereum.org" target="_blank" style="color: #4CAF50;">点击打开 Remix IDE</a></li>
+                    <li>左侧菜单点击 <code>File explorers</code></li>
+                    <li>点击 <code>New File</code>，创建文件 <code>POWEREngine.sol</code></li>
+                    <li>复制下方代码，粘贴到文件中</li>
+                    <li>左侧点击 <code>Solidity Compiler</code>，版本选 <code>0.8.30</code>，点击 <code>Compile</code></li>
+                    <li>左侧点击 <code>Deploy & Run Transactions</code></li>
+                    <li>Environment 选择 <code>Injected Provider - MetaMask</code></li>
+                    <li>点击 <code>Deploy</code> 按钮</li>
+                    <li>MetaMask 确认交易</li>
+                    <li>复制下方合约地址</li>
+                </ol>
+            </div>
+
+            <div class="input-group">
+                <label>合约地址（部署成功后粘贴到这里）：</label>
+                <input type="text" id="address-1" placeholder="0x...">
+            </div>
+
+            <button class="btn" onclick="completeStep(1)">✅ 确认已部署完成</button>
+
+            <div class="status" id="status-1"></div>
+            <div class="address-box" id="address-box-1"></div>
+        </div>
+
+        <!-- 步骤 2: 部署 StakingVault -->
+        <div class="step" id="step-2">
+            <div class="step-header">
+                <div class="step-number">2</div>
+                <div class="step-title">部署 StakingVault 合约</div>
+            </div>
+            <div class="contract-name">
+                <strong>StakingVault.sol</strong> - XUL 质押合约<br>
+                <small>功能：质押 XUL 获取年化 25% 收益</small>
+            </div>
+
+            <div class="guide">
+                <strong>操作步骤：</strong>
+                <ol>
+                    <li>在 Remix 中创建新文件 <code>StakingVault.sol</code></li>
+                    <li>复制下方代码粘贴</li>
+                    <li>编译（0.8.30）→ 部署</li>
+                    <li>MetaMask 确认</li>
+                    <li>复制合约地址</li>
+                </ol>
+            </div>
+
+            <div class="input-group">
+                <label>合约地址：</label>
+                <input type="text" id="address-2" placeholder="0x...">
+            </div>
+
+            <button class="btn" onclick="completeStep(2)">✅ 确认已部署完成</button>
+
+            <div class="status" id="status-2"></div>
+            <div class="address-box" id="address-box-2"></div>
+        </div>
+
+        <!-- 步骤 3: 部署 Governance -->
+        <div class="step" id="step-3">
+            <div class="step-header">
+                <div class="step-number">3</div>
+                <div class="step-title">部署 Governance 合约</div>
+            </div>
+            <div class="contract-name">
+                <strong>Governance.sol</strong> - 治理提案合约<br>
+                <small>功能：社区投票治理，提案执行</small>
+            </div>
+
+            <div class="guide">
+                <strong>操作步骤：</strong>
+                <ol>
+                    <li>在 Remix 中创建新文件 <code>Governance.sol</code></li>
+                    <li>复制下方代码粘贴</li>
+                    <li>编译（0.8.30）→ 部署</li>
+                    <li>MetaMask 确认</li>
+                    <li>复制合约地址</li>
+                </ol>
+            </div>
+
+            <div class="input-group">
+                <label>合约地址：</label>
+                <input type="text" id="address-3" placeholder="0x...">
+            </div>
+
+            <button class="btn" onclick="completeStep(3)">✅ 确认已部署完成</button>
+
+            <div class="status" id="status-3"></div>
+            <div class="address-box" id="address-box-3"></div>
+        </div>
+
+        <!-- 步骤 4: 部署 Treasury -->
+        <div class="step" id="step-4">
+            <div class="step-header">
+                <div class="step-number">4</div>
+                <div class="step-title">部署 Treasury 合约</div>
+            </div>
+            <div class="contract-name">
+                <strong>Treasury.sol</strong> - 社区金库合约<br>
+                <small>功能：管理社区基金，Grant 拨款</small>
+            </div>
+
+            <div class="guide">
+                <strong>操作步骤：</strong>
+                <ol>
+                    <li>在 Remix 中创建新文件 <code>Treasury.sol</code></li>
+                    <li>复制下方代码粘贴</li>
+                    <li>编译（0.8.30）→ 部署</li>
+                    <li>MetaMask 确认</li>
+                    <li>复制合约地址</li>
+                </ol>
+            </div>
+
+            <div class="input-group">
+                <label>合约地址：</label>
+                <input type="text" id="address-4" placeholder="0x...">
+            </div>
+
+            <button class="btn deploy-btn" onclick="completeStep(4)">🎉 部署全部完成！</button>
+
+            <div class="status" id="status-4"></div>
+            <div class="address-box" id="address-box-4"></div>
+        </div>
+
+        <!-- 完成面板 -->
+        <div id="complete-panel" style="display: none; background: #16213e; border-radius: 12px; padding: 30px; text-align: center;">
+            <h2 style="color: #4CAF50; margin-bottom: 20px;">🎉 恭喜！所有合约部署完成！</h2>
+            <div id="deployed-addresses" style="text-align: left; background: #0f3460; padding: 20px; border-radius: 8px;"></div>
+            <button class="btn btn-secondary" onclick="saveResults()" style="margin-top: 20px;">📋 保存部署结果</button>
+        </div>
+    </div>
+
+    <script>
+        const deployedContracts = {};
+
+        function completeStep(step) {
+            const address = document.getElementById(`address-${step}`).value.trim();
+            
+            if (!address || !address.startsWith('0x') || address.length !== 42) {
+                alert('请输入正确的合约地址（以 0x 开头，42位）');
+                return;
+            }
+
+            // 保存地址
+            const names = ['POWEREngine', 'StakingVault', 'Governance', 'Treasury'];
+            deployedContracts[names[step - 1]] = address;
+
+            // 更新 UI
+            document.getElementById(`step-${step}`).classList.remove('active');
+            document.getElementById(`step-${step}`).classList.add('completed');
+            document.getElementById(`progress-${step}`).classList.remove('active');
+            document.getElementById(`progress-${step}`).classList.add('completed');
+
+            const status = document.getElementById(`status-${step}`);
+            status.className = 'status success';
+            status.textContent = `✅ ${names[step - 1]} 部署成功！地址: ${address}`;
+            status.style.display = 'block';
+
+            document.getElementById(`address-box-${step}`).textContent = address;
+            document.getElementById(`address-box-${step}`).classList.add('show');
+
+            // 激活下一步
+            if (step < 4) {
+                document.getElementById(`step-${step + 1}`).classList.add('active');
+                document.getElementById(`progress-${step + 1}`).classList.add('active');
+            } else {
+                // 所有步骤完成
+                showCompletePanel();
+            }
+        }
+
+        function showCompletePanel() {
+            const panel = document.getElementById('complete-panel');
+            panel.style.display = 'block';
+            
+            let html = '<h3 style="margin-bottom: 15px;">📝 已部署的合约地址：</h3>';
+            for (const [name, address] of Object.entries(deployedContracts)) {
+                html += `<div style="margin-bottom: 10px;"><strong>${name}:</strong><br><code style="word-break: break-all;">${address}</code></div>`;
+            }
+            document.getElementById('deployed-addresses').innerHTML = html;
+        }
+
+        function saveResults() {
+            const content = JSON.stringify(deployedContracts, null, 2);
+            const blob = new Blob([content], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'xul-contracts-deployed.json';
+            a.click();
+        }
+    </script>
+</body>
+</html>

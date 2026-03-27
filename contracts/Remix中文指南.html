@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remix 中文操作指南 - XUL 合约部署</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            line-height: 1.8;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4CAF50;
+            font-size: 28px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #4CAF50;
+            font-size: 22px;
+            margin: 30px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4CAF50;
+        }
+
+        h3 {
+            color: #2196F3;
+            font-size: 18px;
+            margin: 20px 0 10px;
+        }
+
+        .step {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .step-number {
+            background: #4CAF50;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .step-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .image-placeholder {
+            background: #0f3460;
+            border: 2px dashed #4CAF50;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .image-placeholder .icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .image-placeholder .text {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .image-placeholder .label {
+            color: #4CAF50;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 10px 5px 10px 0;
+        }
+
+        .btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #2196F3;
+        }
+
+        .btn-secondary:hover {
+            background: #1976D2;
+        }
+
+        .highlight {
+            background: #0f3460;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #4CAF50;
+            font-family: monospace;
+        }
+
+        .warning {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid #ffc107;
+            color: #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .warning strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .contract-card {
+            background: #0f3460;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #4CAF50;
+        }
+
+        .contract-card h3 {
+            color: #4CAF50;
+            margin-top: 0;
+        }
+
+        .contract-card .code {
+            background: #1a1a2e;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            white-space: pre;
+            color: #aaa;
+        }
+
+        .copy-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .copy-btn:hover {
+            background: #45a049;
+        }
+
+        .progress-tracker {
+            display: flex;
+            justify-content: space-between;
+            background: #16213e;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 30px 0;
+        }
+
+        .progress-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .progress-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #333;
+            color: #888;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 10px;
+        }
+
+        .progress-circle.active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .progress-circle.completed {
+            background: #888;
+            color: white;
+        }
+
+        .progress-label {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .progress-item.active .progress-label {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .address-box {
+            background: #1a1a2e;
+            border: 2px solid #4CAF50;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .address-box input {
+            width: 100%;
+            background: #16213e;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 12px;
+            color: #4CAF50;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .address-box input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .address-list {
+            margin-top: 20px;
+        }
+
+        .address-item {
+            background: #16213e;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .address-item .name {
+            color: #4CAF50;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .address-item .addr {
+            color: #888;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .nav-btn {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .nav-btn:hover {
+            background: #444;
+        }
+
+        .nav-btn.active {
+            background: #4CAF50;
+        }
+
+        code {
+            background: #0f3460;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #4CAF50;
+            font-family: monospace;
+        }
+
+        ul {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦞 XUL 合约部署 - Remix 中文指南</h1>
+
+        <div class="warning">
+            <strong>⚠️ 重要前提</strong>
+            请确保已安装 <strong>MetaMask 钱包</strong> 并导入部署私钥：<br>
+            <code>0fdb0ac34c03a0b9db5050c3c6e8b130073bae285ce0517ad092b45f0eaa63f8</code><br>
+            ⚠️ 部署完成后请勿保存或分享此私钥！
+        </div>
+
+        <!-- 进度追踪 -->
+        <div class="progress-tracker">
+            <div class="progress-item active" id="prog-1">
+                <div class="progress-circle">1</div>
+                <div class="progress-label">打开 Remix</div>
+            </div>
+            <div class="progress-item" id="prog-2">
+                <div class="progress-circle">2</div>
+                <div class="progress-label">编译合约</div>
+            </div>
+            <div class="progress-item" id="prog-3">
+                <div class="progress-circle">3</div>
+                <div class="progress-label">部署</div>
+            </div>
+            <div class="progress-item" id="prog-4">
+                <div class="progress-circle">4</div>
+                <div class="progress-label">记录地址</div>
+            </div>
+        </div>
+
+        <!-- 第一步 -->
+        <div class="step" id="step-1">
+            <div class="step-header">
+                <div class="step-number">1</div>
+                <div class="step-title">打开 Remix IDE</div>
+            </div>
+
+            <p>点击下面的按钮打开 Remix（会新开一个标签页）：</p>
+
+            <a href="https://remix.ethereum.org" target="_blank" class="btn">
+                🌐 打开 Remix IDE
+            </a>
+
+            <h3>打开后看到的是什么？</h3>
+            <p>Remix 是一个黑色的代码编辑器界面，左侧有文件列表，中间是代码区域，底部有控制台。</p>
+
+            <div class="image-placeholder">
+                <div class="icon">📝</div>
+                <div class="text">Remix IDE 界面示意</div>
+                <div class="label">全是英文，但只需要点击几个按钮</div>
+            </div>
+
+            <h3>第一步：创建新文件</h3>
+            <ul>
+                <li>点击左侧的 <code>File explorers</code>（文件浏览器）图标</li>
+                <li>点击 <code>New File</code>（新建文件）按钮</li>
+                <li>在弹出框中输入文件名：<code>POWEREngine.sol</code></li>
+                <li>按回车键确认</li>
+            </ul>
+
+            <div class="nav-buttons">
+                <button class="nav-btn active" onclick="goStep(1)">步骤 1</button>
+                <button class="nav-btn" onclick="goStep(2)">步骤 2</button>
+                <button class="nav-btn" onclick="goStep(3)">步骤 3</button>
+                <button class="nav-btn" onclick="goStep(4)">步骤 4</button>
+            </div>
+        </div>
+
+        <!-- 第二步 -->
+        <div class="step" id="step-2" style="display:none;">
+            <div class="step-header">
+                <div class="step-number">2</div>
+                <div class="step-title">编译合约</div>
+            </div>
+
+            <p>现在你已经创建了文件，接下来要粘贴代码并编译：</p>
+
+            <h3>2.1 粘贴合约代码</h3>
+            <p>复制下面的代码，粘贴到 Remix 的代码区域：</p>
+
+            <div class="contract-card">
+                <h3>📋 POWEREngine.sol 代码</h3>
+                <button class="copy-btn" onclick="copyCode('code-1')">📋 一键复制</button>
+                <div class="code" id="code-1">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+contract POWEREngine {
+    address public admin;
+    uint256 public mintRate = 1000;
+    uint256 public burnShare = 2000;
+    address public burnAddress = 0x000000000000000000000000000000000000dEaD;
+    address public feeRecipient;
+    address public governance;
+    
+    event POWERMinted(address indexed user, uint256 xulBurned, uint256 powerMinted);
+    event MintRateUpdated(uint256 newRate);
+    event FeeRecipientUpdated(address indexed newRecipient);
+    
+    constructor() {
+        admin = msg.sender;
+        feeRecipient = msg.sender;
+    }
+    
+    function mintPOWER(uint256 _xulAmount) external payable returns (uint256 powerAmount) {
+        require(_xulAmount >= 1e18, "Minimum 1 XUL");
+        require(msg.value == _xulAmount, "XUL amount mismatch");
+        
+        powerAmount = (_xulAmount * mintRate) / 1e18;
+        
+        (bool success, ) = payable(burnAddress).call{value: _xulAmount}("");
+        require(success, "Transfer failed");
+        
+        emit POWERMinted(msg.sender, _xulAmount, powerAmount);
+        return powerAmount;
+    }
+    
+    function setMintRate(uint256 _newRate) external {
+        require(msg.sender == admin || msg.sender == governance, "Not authorized");
+        mintRate = _newRate;
+        emit MintRateUpdated(_newRate);
+    }
+    
+    function setFeeRecipient(address _recipient) external {
+        require(msg.sender == admin, "Not admin");
+        feeRecipient = _recipient;
+        emit FeeRecipientUpdated(_recipient);
+    }
+    
+    function setGovernance(address _governance) external {
+        require(msg.sender == admin, "Not admin");
+        governance = _governance;
+    }
+}</div>
+            </div>
+
+            <h3>2.2 编译</h3>
+            <ul>
+                <li>点击左侧的 <code>Solidity Compiler</code>（Solidity 编译器）图标</li>
+                <li>在 <code>COMPILER</code> 下拉框中选择版本 <code>0.8.30</code></li>
+                <li>点击 <code>Compile POWEREngine.sol</code>（编译）按钮</li>
+                <li>等待编译完成（底部会显示绿色对勾）</li>
+            </ul>
+
+            <div class="image-placeholder">
+                <div class="icon">⚙️</div>
+                <div class="text">编译器设置示意</div>
+                <div class="label">选择 0.8.30 版本，点击 Compile</div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="goStep(1)">步骤 1</button>
+                <button class="nav-btn active" onclick="goStep(2)">步骤 2</button>
+                <button class="nav-btn" onclick="goStep(3)">步骤 3</button>
+                <button class="nav-btn" onclick="goStep(4)">步骤 4</button>
+            </div>
+        </div>
+
+        <!-- 第三步 -->
+        <div class="step" id="step-3" style="display:none;">
+            <div class="step-header">
+                <div class="step-number">3</div>
+                <div class="step-title">部署合约</div>
+            </div>
+
+            <h3>3.1 连接到 MetaMask</h3>
+            <ul>
+                <li>点击左侧的 <code>Deploy & Run Transactions</code>（部署和运行交易）图标</li>
+                <li>在 <code>ENVIRONMENT</code>（环境）下拉框中，选择 <code>Injected Provider - MetaMask</code></li>
+                <li>如果弹出 MetaMask 授权窗口，点击"确认"连接</li>
+            </ul>
+
+            <h3>3.2 部署</h3>
+            <ul>
+                <li>确保在 <code>CONTRACT</code>（合约）下拉框中选择了 <code>POWEREngine - contracts/POWEREngine.sol</code></li>
+                <li>点击蓝色的 <code>Deploy</code>（部署）按钮</li>
+                <li>MetaMask 会弹出，确认交易（可能需要输入密码）</li>
+                <li>等待交易确认（约几秒钟）</li>
+            </ul>
+
+            <div class="image-placeholder">
+                <div class="icon">📦</div>
+                <div class="text">部署设置示意</div>
+                <div class="label">选择 MetaMask，点击 Deploy</div>
+            </div>
+
+            <h3>3.3 复制合约地址</h3>
+            <p>部署成功后，在 Remix 底部的控制台（Console）中会显示一个新合约，点击合约地址旁边的"复制"按钮。</p>
+
+            <div class="address-box">
+                <p>部署成功后，把合约地址粘贴到这里：</p>
+                <input type="text" id="addr-1" placeholder="0x...">
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="goStep(1)">步骤 1</button>
+                <button class="nav-btn" onclick="goStep(2)">步骤 2</button>
+                <button class="nav-btn active" onclick="goStep(3)">步骤 3</button>
+                <button class="nav-btn" onclick="goStep(4)">步骤 4</button>
+            </div>
+        </div>
+
+        <!-- 第四步 -->
+        <div class="step" id="step-4" style="display:none;">
+            <div class="step-header">
+                <div class="step-number">4</div>
+                <div class="step-title">部署剩余合约</div>
+            </div>
+
+            <p>POWEREngine 部署成功后，用同样的方法部署剩余的 3 个合约：</p>
+
+            <h3>📋 合约 2: StakingVault.sol</h3>
+            <p>功能：XUL 质押，年化 25%</p>
+            <button class="copy-btn" onclick="copyCode('code-2')">📋 一键复制代码</button>
+            <div class="contract-card">
+                <div class="code" id="code-2">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+contract StakingVault {
+    address public admin;
+    address public governance;
+    uint256 public totalStaked;
+    uint256 public annualYield = 2500;
+    uint256 public minStakeAmount = 100 * 10**18;
+    uint256 public unlockPeriod = 14 days;
+    
+    struct StakeInfo {
+        uint256 amount;
+        uint256 startTime;
+    }
+    
+    mapping(address => StakeInfo) public stakes;
+    mapping(address => bool) public isStaking;
+    
+    event Staked(address indexed user, uint256 amount);
+    event Unstaked(address indexed user, uint256 amount, uint256 reward);
+    
+    constructor() {
+        admin = msg.sender;
+    }
+    
+    function stake() external payable {
+        require(msg.value >= minStakeAmount, "Below minimum");
+        
+        if (isStaking[msg.sender]) {
+            stakes[msg.sender].amount += msg.value;
+            stakes[msg.sender].startTime = block.timestamp;
+        } else {
+            stakes[msg.sender] = StakeInfo({
+                amount: msg.value,
+                startTime: block.timestamp
+            });
+            isStaking[msg.sender] = true;
+        }
+        
+        totalStaked += msg.value;
+        emit Staked(msg.sender, msg.value);
+    }
+    
+    function unstake() external {
+        require(isStaking[msg.sender], "Not staking");
+        
+        uint256 reward = calculateReward(msg.sender);
+        uint256 total = stakes[msg.sender].amount + reward;
+        
+        delete stakes[msg.sender];
+        isStaking[msg.sender] = false;
+        
+        (bool success, ) = payable(msg.sender).call{value: total}("");
+        require(success, "Transfer failed");
+        
+        emit Unstaked(msg.sender, stakes[msg.sender].amount, reward);
+    }
+    
+    function calculateReward(address user) public view returns (uint256) {
+        if (!isStaking[user]) return 0;
+        uint256 days = (block.timestamp - stakes[user].startTime) / 1 days;
+        return (stakes[user].amount * annualYield / 10000) * days / 365;
+    }
+}</div>
+            </div>
+
+            <h3>📋 合约 3: Governance.sol</h3>
+            <p>功能：治理提案</p>
+            <button class="copy-btn" onclick="copyCode('code-3')">📋 一键复制代码</button>
+            <div class="contract-card">
+                <div class="code" id="code-3">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+contract Governance {
+    address public admin;
+    uint256 public votingPeriod = 7 days;
+    uint256 public proposalCount;
+    
+    struct Proposal {
+        uint256 id;
+        address proposer;
+        string description;
+        uint256 startTime;
+        uint256 endTime;
+        uint256 forVotes;
+        uint256 againstVotes;
+        bool executed;
+    }
+    
+    mapping(uint256 => Proposal) public proposals;
+    
+    event ProposalCreated(uint256 id, address proposer, string description);
+    event VoteCast(address voter, uint256 proposalId, bool support);
+    
+    constructor() {
+        admin = msg.sender;
+    }
+    
+    function createProposal(string memory _description) external returns (uint256) {
+        proposalCount++;
+        proposals[proposalCount] = Proposal({
+            id: proposalCount,
+            proposer: msg.sender,
+            description: _description,
+            startTime: block.timestamp,
+            endTime: block.timestamp + votingPeriod,
+            forVotes: 0,
+            againstVotes: 0,
+            executed: false
+        });
+        emit ProposalCreated(proposalCount, msg.sender, _description);
+        return proposalCount;
+    }
+    
+    function castVote(uint256 proposalId, bool support) external {
+        Proposal storage p = proposals[proposalId];
+        require(block.timestamp <= p.endTime, "Voting ended");
+        
+        if (support) p.forVotes++;
+        else p.againstVotes++;
+        
+        emit VoteCast(msg.sender, proposalId, support);
+    }
+}</div>
+            </div>
+
+            <h3>📋 合约 4: Treasury.sol</h3>
+            <p>功能：社区金库</p>
+            <button class="copy-btn" onclick="copyCode('code-4')">📋 一键复制代码</button>
+            <div class="contract-card">
+                <div class="code" id="code-4">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+contract Treasury {
+    address public admin;
+    address public governance;
+    uint256 public totalBalance;
+    uint256 public grantCount;
+    
+    struct Grant {
+        uint256 id;
+        address applicant;
+        uint256 amount;
+        string description;
+        uint256 requestedAt;
+        bool paid;
+    }
+    
+    mapping(uint256 => Grant) public grants;
+    
+    event GrantRequested(uint256 id, address applicant, uint256 amount);
+    event GrantPaid(uint256 id, address recipient, uint256 amount);
+    
+    constructor() {
+        admin = msg.sender;
+    }
+    
+    receive() external payable {
+        totalBalance += msg.value;
+    }
+    
+    function requestGrant(string memory _description) external payable returns (uint256) {
+        grantCount++;
+        grants[grantCount] = Grant({
+            id: grantCount,
+            applicant: msg.sender,
+            amount: msg.value,
+            description: _description,
+            requestedAt: block.timestamp,
+            paid: false
+        });
+        totalBalance += msg.value;
+        emit GrantRequested(grantCount, msg.sender, msg.value);
+        return grantCount;
+    }
+    
+    function payGrant(uint256 grantId) external {
+        require(msg.sender == admin || msg.sender == governance, "Not admin");
+        Grant storage g = grants[grantId];
+        require(!g.paid, "Already paid");
+        
+        g.paid = true;
+        totalBalance -= g.amount;
+        
+        (bool success, ) = payable(g.applicant).call{value: g.amount}("");
+        require(success, "Transfer failed");
+        
+        emit GrantPaid(grantId, g.applicant, g.amount);
+    }
+}</div>
+            </div>
+
+            <h3>📝 部署完成后记录</h3>
+            <div class="address-list">
+                <div class="address-item">
+                    <div class="name">1. POWEREngine</div>
+                    <div class="addr" id="final-addr-1">等待部署...</div>
+                </div>
+                <div class="address-item">
+                    <div class="name">2. StakingVault</div>
+                    <div class="addr">部署后粘贴地址</div>
+                </div>
+                <div class="address-item">
+                    <div class="name">3. Governance</div>
+                    <div class="addr">部署后粘贴地址</div>
+                </div>
+                <div class="address-item">
+                    <div class="name">4. Treasury</div>
+                    <div class="addr">部署后粘贴地址</div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="goStep(1)">步骤 1</button>
+                <button class="nav-btn" onclick="goStep(2)">步骤 2</button>
+                <button class="nav-btn" onclick="goStep(3)">步骤 3</button>
+                <button class="nav-btn active" onclick="goStep(4)">步骤 4</button>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 40px 0;">
+            <a href="https://remix.ethereum.org" target="_blank" class="btn">
+                🚀 打开 Remix 开始部署
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+        function goStep(num) {
+            // 隐藏所有步骤
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById('step-' + i).style.display = 'none';
+                document.getElementById('prog-' + i).classList.remove('active');
+            }
+            
+            // 显示目标步骤
+            document.getElementById('step-' + num).style.display = 'block';
+            document.getElementById('prog-' + num).classList.add('active');
+            
+            // 滚动到顶部
+            window.scrollTo(0, 0);
+        }
+
+        function copyCode(elementId) {
+            const code = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('✅ 代码已复制！去 Remix 粘贴吧！');
+            });
+        }
+
+        // 更新地址显示
+        document.getElementById('addr-1')?.addEventListener('input', function() {
+            document.getElementById('final-addr-1').textContent = this.value || '等待部署...';
+        });
+    </script>
+</body>
+</html>
