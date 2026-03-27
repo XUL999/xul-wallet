@@ -13,8 +13,6 @@ XUL 是全球首个基于 AI 原生理念设计的 Layer-1 公链，主张在区
 
 ## 🎯 核心理念
 
-### 三条核心法则
-
 | 法则 | 描述 |
 |------|------|
 | **主权法则** | 数据与模型主权归用户所有 |
@@ -45,16 +43,31 @@ XUL 是全球首个基于 AI 原生理念设计的 Layer-1 公链，主张在区
 | Chain ID | `12309` |
 | RPC URL | https://pro.rswl.ai |
 
-## 📂 目录结构
+## 📂 合约目录
 
 ```
-├── contracts/           # 智能合约
+contracts/
+├── Core/                    # 核心代币合约
+│   └── POWEREngine.sol      # POWER 代币铸造引擎
+├── Governance/              # 治理合约
+│   ├── Governance.sol        # 治理提案
+│   └── GovernanceSimple.sol  # 简化版治理
+├── Finance/                 # 金融合约
+│   ├── StakingVault.sol     # 质押金库
+│   └── Treasury.sol         # 社区金库
+├── Identity/                # 身份合约
 │   ├── AIAgentIdentitySBT.sol    # AI Agent 身份 SBT
-│   ├── StakingVault.sol          # 质押金库
-│   ├── Governance.sol            # 治理合约
-│   └── Treasury.sol              # 社区金库
-├── docs/                # 文档
-└── README.md           # 本文件
+│   └── ERC8004.sol         # DID Registry (ERC-8004)
+├── NFT/                     # NFT 合约
+│   └── XULNFT.sol          # NFT 代币 (ERC-721)
+├── DEX/                     # DEX 合约
+│   └── XULDEX.sol          # 去中心化交易所
+├── Bridge/                  # 跨链合约
+│   └── XULBridge.sol       # 跨链桥
+└── AI/                      # AI 合约
+    ├── AIOracle.sol         # AI 预言机
+    ├── ComputeMarket.sol    # 算力市场
+    └── ...
 ```
 
 ## 🔐 已部署合约
@@ -68,20 +81,40 @@ XUL 是全球首个基于 AI 原生理念设计的 Layer-1 公链，主张在区
 | Governance | `待部署` | 治理提案 |
 | Treasury | `待部署` | 社区金库 |
 
-## 🥩 StakingVault 质押合约
+## 📋 合约功能说明
 
-**地址**: `0x7D832A8E9CF48a8D1779f8ACB80Ca87e1736B93`
-
-**参数**:
-- 年化收益率: 25%
-- 最小质押量: 100 XUL
-- 解锁期: 14 天
-
-**功能**:
+### 🥩 StakingVault（已部署）
 - `stake()` - 质押 XUL
 - `unstake()` - 解除质押（14天后）
 - `calculateReward()` - 计算收益
-- `getStakeInfo()` - 查询质押信息
+
+### 🏛️ Governance（待部署）
+- `createProposal()` - 创建提案
+- `castVote()` - 投票
+- `executeProposal()` - 执行提案
+
+### 💰 Treasury（待部署）
+- `requestGrant()` - 申请资助
+- `approveGrant()` - 批准资助
+- `payGrant()` - 发放资助
+
+### 🤖 ERC8004 DID
+- `createDID()` - 创建 DID
+- `setAttribute()` - 设置身份属性
+- `resolveDID()` - 解析 DID
+
+### 🖼️ XULNFT
+- `mint()` - 铸造 NFT
+- `transferFrom()` - 转账 NFT
+- `tokenURI()` - 获取元数据
+
+### 🔄 XULDEX
+- `addLiquidity()` - 添加流动性
+- `swapXULForToken()` - 交换代币
+
+### ⛓️ XULBridge
+- `bridgeTransfer()` - 发起跨链转账
+- `completeTransfer()` - 完成跨链转账
 
 ## 🤝 贡献
 
